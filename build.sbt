@@ -12,8 +12,17 @@ lazy val cheerpjScala = project
       val Seq(m) = (scalafmt / Compile / fullLinkJS).value.data.publicModules.toSeq
       val src = (scalafmt / Compile / fullLinkJSOutput).value
       val f = src / m.moduleFileName
+      val originalContent = IO.read(f)
+      val replaced = Seq(
+        "import * as $i_fs from \"fs\";",
+        "import * as $i_path from \"path\";"
+      ).foldLeft(originalContent) { (a, b) =>
+        a.replace(b, " ".repeat(b.length))
+      }
+      assert(originalContent != replaced)
+      assert(originalContent.length == replaced.length)
       val srcMap = src / m.sourceMapName.getOrElse(sys.error("source map not found"))
-      IO.copyFile(f, dir / m.moduleFileName)
+      IO.write(dir / m.moduleFileName, replaced)
       IO.copyFile(srcMap, dir / srcMap.getName)
 
       val exclude: Set[String] = Set(
@@ -82,6 +91,6 @@ lazy val scalafmt = project
     scalaJSLinkerConfig ~= { _.withModuleKind(ModuleKind.ESModule) },
     run / fork := true,
     libraryDependencies ++= Seq(
-      ("com.github.xuwei-k" %% "scalafmt-core" % "3.11.1-fork-1").withSources(),
+      ("org.scalameta" %% "scalafmt-core" % "3.11.5").withSources(),
     )
   )
