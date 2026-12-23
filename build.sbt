@@ -11,9 +11,9 @@ lazy val cheerpjScala = project
       IO.delete(dir)
       val Seq(m) = (scalafmt / Compile / fullLinkJS).value.data.publicModules.toSeq
       val src = (scalafmt / Compile / fullLinkJSOutput).value
-      val f = src / m.jsFileName
+      val f = src / m.moduleFileName
       val srcMap = src / m.sourceMapName.getOrElse(sys.error("source map not found"))
-      IO.copyFile(f, dir / m.jsFileName)
+      IO.copyFile(f, dir / m.moduleFileName)
       IO.copyFile(srcMap, dir / srcMap.getName)
 
       val exclude: Set[String] = Set(
